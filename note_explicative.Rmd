@@ -1,0 +1,797 @@
+---
+title: "Untitled"
+output: html_document
+date: "2026-06-30"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Parametric Estimation of the Transported Interventional Mediation Estimand
+
+## Overview
+
+We consider the transported interventional mediation estimand
+
+\[
+\theta_{j,k,p;a,a^{*}}
+=
+\mathbb{E}
+\Big[
+Y\big(a,k,M(a^{*},p)\big)
+\mid S=j
+\Big].
+\]
+
+This parameter represents the expected outcome that would be observed in the target population \(j\) if:
+
+1. the outcome-generating mechanism were taken from population \(k\),
+2. treatment were fixed to \(a\),
+3. the mediator distribution were generated under treatment \(a^{*}\) in population \(p\).
+
+Under the identification assumptions presented previously, the parameter admits several equivalent representations that naturally lead to different estimators:
+
+- a G-formula estimator,
+- a fully weighted IPW estimator,
+- a regression-based weighted estimator (IPW2),
+- simplified estimators when the mediator is binary or discrete.
+
+---
+
+# Parametric Estimation Based on the G-Formula
+
+## Identification Formula
+
+The identification result is
+
+\[
+\theta_{j,k,p;a,a^{*}}
+=
+\mathbb{E}_{C}
+\Bigg[
+\mathbb{E}_{M}
+\Big[
+Q_{k,a}(C,M)
+\mid C,A=a^{*},S=p,R=0
+\Big]
+\mid S=j
+\Bigg],
+\]
+
+where
+
+\[
+Q_{k,a}(C,M)
+=
+\mathbb{E}
+\Big[
+Y
+\mid
+C,M,A=a,S=k,\tilde R=0
+\Big].
+\]
+
+The estimation strategy therefore consists of:
+
+1. estimating the outcome regression \(Q_{k,a}\),
+2. averaging this regression over the mediator distribution in population \(p\),
+3. transporting the resulting quantity to population \(j\).
+
+---
+
+## Outcome Regression Model
+
+For a continuous outcome, we assume
+
+\[
+Q_{k,a}(C_i,M_i)
+=
+\beta_{0}
++
+\beta_C^\top C_i
++
+\beta_M^\top M_i.
+\]
+
+The parameter vector
+
+\[
+\beta=(\beta_0,\beta_C,\beta_M)
+\]
+
+is estimated using ordinary least squares among observations satisfying
+
+\[
+A=a,
+\qquad
+S=k,
+\qquad
+\tilde R=0.
+\]
+
+For binary outcomes, the linear model is replaced by a logistic regression
+
+\[
+\text{logit}\Big(
+Q_{k,a}(C_i,M_i)
+\Big)
+=
+\beta_0
++
+\beta_C^\top C_i
++
+\beta_M^\top M_i.
+\]
+
+---
+
+## Imputation Step
+
+Using the fitted outcome model, we compute
+
+\[
+\widehat Q_i
+=
+\widehat Q(C_i,M_i)
+\]
+
+for all individuals in
+
+\[
+A=a^{*},
+\qquad
+S=p,
+\qquad
+R=0.
+\]
+
+These predicted outcomes are then regressed on \(C\):
+
+\[
+\widehat Q_i
+=
+\lambda_0
++
+\lambda^\top C_i
++
+\varepsilon_i.
+\]
+
+This regression estimates
+
+\[
+b(C)
+=
+\mathbb{E}
+\Big[
+Q_{k,a}(C,M)
+\mid
+C,A=a^{*},S=p,R=0
+\Big].
+\]
+
+---
+
+## Transport to Population \(j\)
+
+The final estimator is
+
+\[
+\widehat\theta^{G}
+=
+\frac1{n_j}
+\sum_{S_i=j}
+\widehat b(C_i).
+\]
+
+---
+
+# Parametric Estimation Based on IPW
+
+## Identification Formula
+
+The first weighted representation is
+
+\[
+\theta
+=
+\frac1{P_j}
+\mathbb E
+\Big[
+\Omega(C,M)
+Y
+I(A=a,S=k,\tilde R=0)
+\Big].
+\]
+
+The corresponding weight is
+
+\[
+\Omega(C,M)
+=
+\frac{
+\pi^{R=0}_{a^{*},p}(C,M)
+P_p^{R=0}(C,M)
+P_j(C)
+}{
+\pi^{R=0}_{a,k}(C,M)
+P_k^{R=0}(C,M)
+\pi_{a^{*},p}(C)
+P_p(C)
+\tilde\rho_{a,k}(M,C)
+\rho_{a^{*},p}(C)
+}.
+\]
+
+---
+
+# Nuisance Functions
+
+Throughout the estimation procedures, we denote by
+
+\[
+\boldsymbol{\eta}
+=
+\Big(
+U_s,
+V_s,
+\tau_s^a,
+\pi_s^a,
+\tilde\rho_s^a,
+\rho_s^a,
+Q_s^a,
+b_{k,p}^{a,a^*}
+\Big)
+\]
+
+the collection of nuisance functions required for identification and estimation.
+
+These quantities are not of direct scientific interest but must be estimated in order to construct the G-formula, IPW, and IPW2 estimators.
+
+## Population Membership Models
+
+### Baseline Population Membership
+
+\[
+U_s(C)
+=
+\Pr(S=s \mid C).
+\]
+
+This quantity represents the probability that an individual with baseline covariates \(C\) belongs to population \(s\).
+
+It is used to transport information across populations and appears in all weighting schemes through ratios such as
+
+\[
+\frac{U_j(C)}{U_p(C)}.
+\]
+
+Typical estimation: multinomial logistic regression of \(S\) on \(C\).
+
+---
+
+### Population Membership Given the Mediator
+
+\[
+V_s(C,M)
+=
+\Pr(S=s \mid C,M,R=0).
+\]
+
+This quantity represents the probability of belonging to population \(s\) after conditioning on both baseline covariates and the mediator among individuals with observed mediator values.
+
+It appears in the fully weighted IPW estimator because the mediator distribution must be transported between populations.
+
+Typical estimation: multinomial logistic regression of \(S\) on \((C,M)\) among observations with \(R=0\).
+
+---
+
+## Treatment Assignment Models
+
+### Propensity Score
+
+\[
+\pi_s^a(C)
+=
+\Pr(A=a \mid C,S=s).
+\]
+
+This is the usual propensity score within population \(s\).
+
+It measures the probability of receiving treatment level \(a\) conditional on baseline covariates.
+
+Typical estimation: logistic regression of \(A\) on \(C\) within population \(s\).
+
+---
+
+### Mediator-Conditional Propensity Score
+
+\[
+\tau_s^a(C,M)
+=
+\Pr(A=a \mid C,M,R=0,S=s).
+\]
+
+This quantity extends the propensity score by additionally conditioning on the mediator.
+
+It appears in the fully weighted IPW representation where the mediator distribution is explicitly reweighted.
+
+Typical estimation: logistic regression of \(A\) on \((C,M)\) among subjects with observed mediators.
+
+---
+
+## Missingness Models
+
+### Mediator Observation Model
+
+\[
+\rho_s^a(C)
+=
+\Pr(R=0 \mid A=a,C,S=s).
+\]
+
+This is the probability that the mediator is observed among individuals receiving treatment \(a\) in population \(s\).
+
+Inverse probability weighting by this quantity corrects for missing mediator information under the MAR assumption.
+
+Typical estimation: logistic regression of \(R\) on \(A\) and \(C\).
+
+---
+
+### Outcome Observation Model
+
+\[
+\tilde\rho_s^a(C,M)
+=
+\Pr(
+\tilde R=0
+\mid
+A=a,
+C,
+M,
+R=0,
+S=s
+).
+\]
+
+This quantity represents the probability that the outcome is observed given treatment, baseline covariates, mediator value, and population membership.
+
+It is used to account for missing outcomes.
+
+Typical estimation: logistic regression of \(\tilde R\) on \((A,C,M)\).
+
+---
+
+## Outcome Regression
+
+### Outcome Model
+
+\[
+Q_s^a(C,M)
+=
+\mathbb E
+\Big[
+Y
+\mid
+A=a,
+C,
+M,
+S=s
+\Big].
+\]
+
+This regression function describes the conditional mean outcome under treatment \(a\) in population \(s\).
+
+For continuous outcomes, it is usually estimated using linear regression.
+
+For binary outcomes, logistic regression is typically employed.
+
+The outcome model is the key nuisance function used by the G-formula and IPW2 estimators.
+
+---
+
+## Bridge Regression
+
+### Conditional Mediator-Averaged Outcome
+
+\[
+b_{k,p}^{a,a^*}(C)
+=
+\mathbb E
+\Big[
+Q_k^a(C,M)
+\mid
+A=a^*,
+C,
+S=p
+\Big].
+\]
+
+This quantity averages the outcome model learned in population \(k\) over the mediator distribution observed under treatment \(a^*\) in population \(p\).
+
+It can be interpreted as a bridge function linking:
+
+- the outcome mechanism from population \(k\),
+- the mediator mechanism from population \(p\).
+
+The target parameter can then be written as
+
+\[
+\theta_{j,k,p;a,a^*}
+=
+\mathbb E
+\Big[
+b_{k,p}^{a,a^*}(C)
+\mid
+S=j
+\Big].
+\]
+
+Consequently, the final transport step simply consists of averaging
+\(b_{k,p}^{a,a^*}(C)\) over the covariate distribution of the target population \(j\).
+
+
+
+### Advantages
+
+- outcome model not required,
+- straightforward interpretation,
+- naturally handles transportability and missingness through weights.
+
+### Limitations
+
+- potentially unstable weights,
+- large variance,
+- sensitive to positivity violations,
+- requires correct specification of all propensity and selection models.
+
+---
+
+# Parametric Estimation Based on IPW2
+
+## Identification Formula
+
+The second weighted representation is
+
+\[
+\theta
+=
+\frac1{P_j}
+\mathbb E
+\Big[
+W(C)
+I(A=a^{*},S=p,R=0)
+Q_{k,a}(C,M)
+\Big].
+\]
+
+with
+
+\[
+W(C)
+=
+\frac{
+P_j(C)
+}{
+P_p(C)
+\pi_{a^{*},p}(C)
+\rho_{a^{*},p}(C)
+}.
+\]
+
+---
+
+## Nuisance Models
+
+IPW2 requires:
+
+### Selection Models
+
+\[
+P_j(C),
+\qquad
+P_p(C).
+\]
+
+### Treatment Model
+
+\[
+\pi_{a^{*},p}(C).
+\]
+
+### Missingness Model
+
+\[
+\rho_{a^{*},p}(C).
+\]
+
+### Outcome Regression
+
+\[
+Q_{k,a}(C,M)
+=
+\mathbb E
+[
+Y
+|
+C,M,A=a,S=k,\tilde R=0
+].
+\]
+
+---
+
+## Estimation Procedure
+
+### Step 1
+
+Fit the outcome model in population \(k\):
+
+\[
+\widehat Q(C,M).
+\]
+
+### Step 2
+
+Predict outcomes among
+
+\[
+A=a^{*},
+\quad
+S=p,
+\quad
+R=0.
+\]
+
+### Step 3
+
+Estimate the weight
+
+\[
+\widehat W(C).
+\]
+
+### Step 4
+
+Compute
+
+\[
+\widehat\theta^{IPW2}
+=
+\frac1{\widehat P_j}
+\frac1n
+\sum_{i=1}^{n}
+\widehat W_i
+I(A_i=a^{*},S_i=p,R_i=0)
+\widehat Q(C_i,M_i).
+\]
+
+---
+
+## Advantages of IPW2
+
+Compared with the fully weighted estimator:
+
+- fewer nuisance models depend on \(M\),
+- more stable weights,
+- usually smaller variance,
+- easier implementation.
+
+The trade-off is that a correctly specified outcome model is required.
+
+---
+
+# Parametric Estimation with a Binary or Discrete Mediator
+
+## Alternative Identification Formula
+
+When
+
+\[
+M \in \mathcal M
+=
+\{m_1,\ldots,m_L\},
+\]
+
+the parameter becomes
+
+\[
+\theta
+=
+\mathbb E
+\Bigg[
+\sum_{m\in\mathcal M}
+Q_{k,a}(C,m)
+f_{p,a^{*}}(m|C)
+\mid S=j
+\Bigg],
+\]
+
+where
+
+\[
+Q_{k,a}(C,m)
+=
+\mathbb E
+[
+Y
+|
+C,M=m,A=a,S=k,\tilde R=0
+]
+\]
+
+and
+
+\[
+f_{p,a^{*}}(m|C)
+=
+\Pr(
+M=m
+|
+C,A=a^{*},S=p,R=0
+).
+\]
+
+---
+
+## Binary Mediator
+
+Suppose
+
+\[
+M\in\{0,1\}.
+\]
+
+Then
+
+\[
+\theta
+=
+\mathbb E
+\Big[
+Q(C,1)P(M=1|C)
++
+Q(C,0)P(M=0|C)
+\mid S=j
+\Big].
+\]
+
+Since
+
+\[
+P(M=0|C)=1-P(M=1|C),
+\]
+
+only one mediator model is needed.
+
+---
+
+## Mediator Model
+
+A logistic regression is fitted in population \(p\):
+
+\[
+\text{logit}
+\Big(
+P(M=1|C,A=a^{*},S=p,R=0)
+\Big)
+=
+\alpha_0
++
+\alpha^\top C.
+\]
+
+This provides
+
+\[
+\widehat p(C)
+=
+\Pr(M=1|C).
+\]
+
+---
+
+## Outcome Model
+
+Fit
+
+\[
+Q(C,M)
+=
+\mathbb E
+[
+Y
+|
+C,M,A=a,S=k,\tilde R=0
+].
+\]
+
+For example,
+
+\[
+Q(C,M)
+=
+\beta_0
++
+\beta_C^\top C
++
+\beta_M M.
+\]
+
+or, for binary outcomes,
+
+\[
+\text{logit}(Q(C,M))
+=
+\beta_0
++
+\beta_C^\top C
++
+\beta_M M.
+\]
+
+---
+
+## Closed-Form G-Computation
+
+For every individual in population \(j\),
+
+\[
+\widehat b(C)
+=
+\widehat Q(C,1)\widehat p(C)
++
+\widehat Q(C,0)
+\big(
+1-\widehat p(C)
+\big).
+\]
+
+The estimator is
+
+\[
+\widehat\theta
+=
+\frac1{n_j}
+\sum_{S_i=j}
+\widehat b(C_i).
+\]
+
+---
+
+## General Discrete Mediator
+
+If
+
+\[
+M\in\{0,\ldots,L-1\},
+\]
+
+a multinomial logistic regression can be fitted:
+
+\[
+\Pr(M=m|C,A=a^{*},S=p,R=0).
+\]
+
+The transported prediction becomes
+
+\[
+\widehat b(C)
+=
+\sum_{m=0}^{L-1}
+\widehat Q(C,m)
+\widehat P(M=m|C).
+\]
+
+and
+
+\[
+\widehat\theta
+=
+\frac1{n_j}
+\sum_{S_i=j}
+\widehat b(C_i).
+\]
+
+This approach is often computationally simpler than the generic G-formula and corresponds directly to standard mediation implementations based on separate mediator and outcome regressions.
